@@ -1,0 +1,32 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "42959bfe79a05b229a3d035f6fa41cad"
+name = "printout-app"
+handle = "printout-app-2"
+application_url = "https://conversation-cargo-soma-ef.trycloudflare.com"
+embedded = true
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-07"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products"
+
+[auth]
+redirect_urls = ["https://conversation-cargo-soma-ef.trycloudflare.com/auth/callback", "https://conversation-cargo-soma-ef.trycloudflare.com/auth/shopify/callback", "https://conversation-cargo-soma-ef.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false
