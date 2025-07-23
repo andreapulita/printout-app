@@ -3,7 +3,7 @@
 client_id = "42959bfe79a05b229a3d035f6fa41cad"
 name = "printout-app"
 handle = "printout-app-2"
-application_url = "https://conversation-cargo-soma-ef.trycloudflare.com"
+application_url = "https://dim-combines-x-sticks.trycloudflare.com"
 embedded = true
 
 [build]
@@ -23,10 +23,10 @@ api_version = "2025-07"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "read_products,read_orders,write_orders"
 
 [auth]
-redirect_urls = ["https://conversation-cargo-soma-ef.trycloudflare.com/auth/callback", "https://conversation-cargo-soma-ef.trycloudflare.com/auth/shopify/callback", "https://conversation-cargo-soma-ef.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://dim-combines-x-sticks.trycloudflare.com/auth/callback", "https://dim-combines-x-sticks.trycloudflare.com/auth/shopify/callback", "https://dim-combines-x-sticks.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false
