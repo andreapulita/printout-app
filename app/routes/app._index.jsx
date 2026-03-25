@@ -13,7 +13,7 @@ import { authenticate } from "../shopify.server";
 
 export const loader = async ({ request }) => {
   const { session } = await authenticate.admin(request);
-  
+
   return {
     shop: session.shop,
   };
@@ -22,17 +22,17 @@ export const loader = async ({ request }) => {
 export default function Index() {
   return (
     <Page>
-      <TitleBar title="Shop Integration App" />
+      <TitleBar title="PrintOut Integration App" />
       <Layout>
         <Layout.Section>
           <Card>
             <BlockStack gap="500">
               <Text variant="headingLg" as="h1">
-                Welcome to Your Shop Integration App
+                Welcome to PrintOut Integration App
               </Text>
-              
+
               <Text variant="bodyMd">
-                This app helps you connect your Shopify shop with our external service 
+                This app helps you connect your Shopify shop with our external service
                 for advanced order management and synchronization capabilities.
               </Text>
 
@@ -41,7 +41,7 @@ export default function Index() {
                   Getting Started
                 </Text>
                 <Text variant="bodyMd">
-                  To begin using this integration, you need to register your shop 
+                  To begin using this integration, you need to register your shop
                   with our external service. This will enable:
                 </Text>
                 <ul>
@@ -60,7 +60,7 @@ export default function Index() {
               </InlineStack>
 
               <Text variant="bodyMd" tone="subdued">
-                The registration process is quick and secure. Your shop data 
+                The registration process is quick and secure. Your shop data
                 will be handled according to our privacy policy.
               </Text>
             </BlockStack>
