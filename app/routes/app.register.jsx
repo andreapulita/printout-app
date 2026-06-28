@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useActionData, Form, useNavigation  as useRemixNavigation  } from "@remix-run/react";
+import { useActionData, Form } from "react-router";
 import {
   Page,
   Layout,
@@ -9,14 +9,13 @@ import {
   BlockStack,
   InlineStack,
   Banner,
+  List,
 } from "@shopify/polaris";
-import { TitleBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { EXTERNAL_CONFIG } from "../config/external.js";
 import crypto from "crypto";
 
 // Use configuration values
-const EXTERNAL_SITE_URL = EXTERNAL_CONFIG.LOGIN_URL;
 const EXTERNAL_API_URL = EXTERNAL_CONFIG.API_REGISTRATION_URL;
 
 export const encryptShopifyData = (payload, apiSecret) => {
@@ -40,7 +39,6 @@ export const loader = async ({ request }) => {
 
 export const action = async ({ request }) => {
   const { session, admin } = await authenticate.admin(request);
-  const formData = await request.formData();
 
   try {
     const shopQuery = await admin.graphql(
@@ -77,9 +75,10 @@ export const action = async ({ request }) => {
     const finalRedirectUrl = `${EXTERNAL_API_URL}?data=${encryptedPackage}`;
 
     return {
-      success: true,
+      success: false,
+      status: "in_progress",
       url: finalRedirectUrl, // Passiamo l'URL al client
-      message: "Preparazione reindirizzamento...",
+      message: "Registration in progress. Continue the external setup to complete it.",
     };
   } catch (error) {
     console.error("Registration error:", error);
@@ -89,54 +88,35 @@ export const action = async ({ request }) => {
 
 export default function RegisterShop() {
   const actionData = useActionData();
-  const shopify = useAppBridge(); // Questo è l'oggetto App Bridge 4
-  const remixNav = useRemixNavigation();
-  const isSubmitting = remixNav.state === "submitting";
+
+  const registrationStatus = actionData?.status === "in_progress"
+    ? "in_progress"
+    : actionData?.success
+      ? "completed"
+      : null;
 
   useEffect(() => {
-    // Verifichiamo se l'action ha restituito l'URL con successo
-    if (actionData?.success && actionData?.url) {
-
-      // LOGICA DI REINDIRIZZAMENTO APP BRIDGE 4
-      try {
-        if (shopify && shopify.navigation) {
-          // Questo è il comando corretto in App Bridge 4 per aprire link esterni
-          shopify.navigation.navigate(actionData.url, { target: "new" });
-        } else {
-          // Fallback se App Bridge non è ancora pronto o disponibile
-          window.open(actionData.url, "_blank", "noopener,noreferrer");
-        }
-      } catch (error) {
-        console.error("Errore durante la navigazione:", error);
-        // Fallback di emergenza
-        window.open(actionData.url, "_blank");
-      }
+    if (actionData?.url) {
+      window.open(actionData.url, "_blank", "noopener,noreferrer");
     }
-  }, [actionData, shopify]);
-
-  const handleExternalLogin = () => {
-    // Anche qui usiamo la navigazione sicura
-    if (shopify && shopify.navigation) {
-      shopify.navigation.navigate(EXTERNAL_SITE_URL, { target: "new" });
-    } else {
-      window.open(EXTERNAL_SITE_URL, "_blank");
-    }
-  };
+  }, [actionData]);
 
   return (
-    <Page>
-      <TitleBar title="PrintOut Shop Registration" />
+    <Page title="ShipSystem" subtitle="Register your store to sync orders">
       <Layout>
         <Layout.Section>
+          <Banner title="Registration flow" tone="info">
+            Keep this page open while your store is registered with ShipSystem.
+          </Banner>
           <Card>
             <BlockStack gap="500">
               <Text variant="headingLg" as="h1">
-                Welcome to PrintOut Shop Registration
+                Welcome to ShipSystem Shop Registration
               </Text>
 
               <Text variant="bodyMd">
-                This app helps you register your Shopify shop with our external service
-                to enable order synchronization and management. Follow these steps:
+                This app helps you register your Shopify shop with ShipSystem to
+                enable order synchronization and management. Follow these steps:
               </Text>
 
               {/* <BlockStack gap="300">
@@ -181,21 +161,27 @@ export default function RegisterShop() {
                   </BlockStack>
                 </Form>
 
-                {actionData?.success === false && (
+                {actionData?.success === false && actionData?.status !== "in_progress" && (
                   <Banner status="critical" title="Registration Failed">
                     <p>{actionData.message}</p>
                   </Banner>
                 )}
 
-                {actionData?.success === true && (
-                  <Banner status="success" title="Registration Successful">
+                {registrationStatus === "in_progress" && (
+                  <Banner status="warning" title="Registration in progress">
                     <BlockStack gap="200">
                       <Text variant="bodyMd">{actionData.message}</Text>
                       <Text variant="bodySm" tone="subdued">
-                        Token Type: {actionData.tokenInfo?.type || "Permanent"} |
-                        Permissions: {actionData.tokenInfo?.scopes || "Orders (Read/Write)"} |
-                        Expires: {actionData.tokenInfo?.expires || "Never"}
+                        Finish the external setup in the new tab to complete the registration.
                       </Text>
+                    </BlockStack>
+                  </Banner>
+                )}
+
+                {registrationStatus === "completed" && (
+                  <Banner status="success" title="Registration successful">
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd">{actionData.message}</Text>
                     </BlockStack>
                   </Banner>
                 )}
@@ -206,13 +192,13 @@ export default function RegisterShop() {
                   What happens next?
                 </Text>
                 <Text variant="bodyMd">
-                  Once your shop is registered, our external service will be able to:
+                  Once your shop is registered, ShipSystem will be able to:
                 </Text>
-                <ul>
-                  <li>Access your shop's order data</li>
-                  <li>Synchronize order information</li>
-                  <li>Provide additional order management features</li>
-                </ul>
+                <List>
+                  <List.Item>Access your shop's order data</List.Item>
+                  <List.Item>Synchronize order information</List.Item>
+                  <List.Item>Provide additional order management features</List.Item>
+                </List>
                 <Text variant="bodyMd" tone="subdued">
                   Your shop data is handled securely and only used for the purposes
                   you've authorized.

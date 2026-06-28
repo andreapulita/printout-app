@@ -4,6 +4,7 @@ export const EXTERNAL_CONFIG = {
   //LOGIN_URL: "http://localhost:4200/#/sign-in",
   LOGIN_URL: "https://www.printout.it/#/sign-in",
   API_REGISTRATION_URL: "http://localhost:4200/#/register-shop",
+  WEBHOOKS_BASE_URL: "https://testtntfedex.printout.it/api",
 
   // Optional: Additional configuration
   API_TIMEOUT: 30000, // 30 seconds
